@@ -1,3 +1,5 @@
+const asset = (src: string, width: number, height: number, alt: string) => ({ src, width, height, alt })
+
 export const wedding = {
   couple: { groom: 'Akshay Sreeraj', bride: 'Dr. Athira Soman', displayGroom: 'AKSHAY', displayBride: 'ATHIRA' },
   parents: {
@@ -22,11 +24,25 @@ export const wedding = {
     closing: 'Your presence is our greatest gift.',
   },
   images: {
-    hero: '/assets/hero/couple-hero.jpg',
-    couple: ['1787896154400-1IJIAI.jpeg','1787896183627-BFAXAW.jpeg','1787896199866-H6AP2V.jpeg','1787896393439-JE12I5.jpeg','1787896429851-YYLKVI.jpeg','1787896549423-GQVWG5.jpeg'].map(n => `/assets/couple/${n}`),
-    engagement: ['1787895945112-M8B0MU.jpeg','1787895966582-WKPEDV.jpeg','1787895988038-6JO4OP.jpeg','1787896043619-Z0HYDJ.jpeg','1787896057600-31J3PG.jpeg'].map(n => `/assets/engagement/${n}`),
-    invitation: [1,2,3,4].map(n => `/assets/invitation/AKSHAY%20WEDS%20ATHIRA-${n}.jpg`),
+    hero: asset('/assets/hero/couple-hero.jpg', 1216, 978, 'Akshay and Athira together'),
+    couple: [
+      asset('/assets/couple/1787896154400-1IJIAI.jpeg',1216,1824,'Akshay and Athira · portrait 1'),
+      asset('/assets/couple/1787896183627-BFAXAW.jpeg',1216,1824,'Akshay and Athira · portrait 2'),
+      asset('/assets/couple/1787896199866-H6AP2V.jpeg',1824,1216,'Akshay and Athira · portrait 3'),
+      asset('/assets/couple/1787896393439-JE12I5.jpeg',1216,1824,'Akshay and Athira · portrait 4'),
+      asset('/assets/couple/1787896429851-YYLKVI.jpeg',1216,1824,'Akshay and Athira · portrait 5'),
+      asset('/assets/couple/1787896549423-GQVWG5.jpeg',1216,1824,'Akshay and Athira · portrait 6'),
+    ],
+    engagement: [
+      asset('/assets/engagement/1787895945112-M8B0MU.jpeg',1216,1824,'Akshay and Athira · engagement 1'),
+      asset('/assets/engagement/1787895966582-WKPEDV.jpeg',1824,1216,'Akshay and Athira · engagement 2'),
+      asset('/assets/engagement/1787895988038-6JO4OP.jpeg',1824,1216,'Akshay and Athira · engagement 3'),
+      asset('/assets/engagement/1787896043619-Z0HYDJ.jpeg',1824,1216,'Akshay and Athira · engagement 4'),
+      asset('/assets/engagement/1787896057600-31J3PG.jpeg',1216,1824,'Akshay and Athira · engagement 5'),
+    ],
+    invitation: [1,2,3,4].map(n => asset(`/assets/invitation/AKSHAY%20WEDS%20ATHIRA-${n}.jpg`,2480,768,`Original invitation · page ${n}`)),
   },
   music: '/assets/music/sita-kalyanam.mp3',
   website: 'https://akshay-athira.frameadsphotography.com',
+  photographer: { name: 'FRAMEADS PHOTOGRAPHY', phone: '+91 94971 72383', tel: '+919497172383', website: 'https://frameadsphotography.com' },
 }
