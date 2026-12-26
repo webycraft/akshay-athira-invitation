@@ -1,0 +1,88 @@
+'use client'
+
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { wedding } from './config'
+
+function Ornament({ small = false }: { small?: boolean }) {
+  return <div className={`ornament ${small ? 'ornament-small' : ''}`} aria-hidden="true"><span>✽</span><i /><span>❧</span><i /><span>✽</span></div>
+}
+
+function Lightbox({ images, start, close }: { images: string[]; start: number; close: () => void }) {
+  const [index, setIndex] = useState(start)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') setIndex(i => (i + 1) % images.length); if (e.key === 'ArrowLeft') setIndex(i => (i - 1 + images.length) % images.length) }
+    window.addEventListener('keydown', onKey); document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
+  }, [images.length, close])
+  return <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} role="dialog" aria-modal="true" aria-label="Photograph viewer">
+    <button className="lightbox-close" onClick={close} aria-label="Close photo">×</button>
+    <button className="lightbox-arrow left" aria-label="Previous photo" onClick={e => { e.stopPropagation(); setIndex(i => (i - 1 + images.length) % images.length) }}>‹</button>
+    <motion.img key={index} initial={{ opacity: .4, scale: .97 }} animate={{ opacity: 1, scale: 1 }} src={images[index]} alt="Akshay and Athira" onClick={e => e.stopPropagation()} />
+    <button className="lightbox-arrow right" aria-label="Next photo" onClick={e => { e.stopPropagation(); setIndex(i => (i + 1) % images.length) }}>›</button>
+    <span className="lightbox-count">{index + 1} / {images.length}</span>
+  </motion.div>
+}
+
+function Countdown() {
+  const target = new Date(wedding.ceremony.countdownAt).getTime()
+  const [left, setLeft] = useState(0)
+  useEffect(() => { const tick = () => setLeft(Math.max(0, target - Date.now())); tick(); const id = setInterval(tick, 1000); return () => clearInterval(id) }, [target])
+  const seconds = Math.floor(left / 1000)
+  const parts = [['Days', Math.floor(seconds / 86400)], ['Hours', Math.floor(seconds / 3600) % 24], ['Minutes', Math.floor(seconds / 60) % 60], ['Seconds', seconds % 60]] as const
+  return <div className="countdown" aria-label="Countdown to wedding">{parts.map(([label, value]) => <div className="count-cell" key={label}><strong>{String(value).padStart(2, '0')}</strong><span>{label}</span></div>)}</div>
+}
+
+export default function Home() {
+  const [opened, setOpened] = useState(false)
+  const [revealing, setRevealing] = useState(false)
+  const [lightbox, setLightbox] = useState<{ images: string[]; start: number } | null>(null)
+  const [playing, setPlaying] = useState(false)
+  const [slide, setSlide] = useState(0)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const allCouple = wedding.images.couple
+  const openInvitation = async () => { setRevealing(true); window.setTimeout(() => setOpened(true), 1050); const audio = audioRef.current; if (audio) { try { await audio.play(); setPlaying(true) } catch { setPlaying(false) } } }
+  const toggleMusic = async () => { const audio = audioRef.current; if (!audio) return; if (playing) { audio.pause(); setPlaying(false) } else { try { await audio.play(); setPlaying(true) } catch { setPlaying(false) } } }
+  const share = () => { const text = `Akshay & Athira — Sunday, 24 January 2027. Join us: ${wedding.website}`; window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer') }
+
+  return <main>
+    <audio ref={audioRef} src={wedding.music} loop preload="none" />
+    <AnimatePresence>{!opened && <motion.section className={`opening ${revealing ? 'opening-revealing' : ''}`} initial={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: .8 }} aria-label="Wedding invitation envelope">
+      <motion.div className="envelope-wrap" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: .8 }}>
+        <div className="envelope-glow" />
+        <div className="envelope"><div className="envelope-paper"><span className="eyebrow">A JOYOUS CELEBRATION</span><h1>{wedding.couple.displayGroom} <em>&amp;</em> {wedding.couple.displayBride}</h1><Ornament small /><p>{wedding.ceremony.date}</p></div><div className="envelope-flap" /><div className="envelope-front"><span className="seal">❧</span><span className="envelope-label">A Special Invitation For You</span></div></div>
+        {revealing && <div className="petal-field" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{'--i':i} as CSSProperties}>✿</i>)}</div>}
+        <motion.button className="open-button" onClick={openInvitation} disabled={revealing} whileTap={{ scale: .96 }}>Tap to Open <span>↗</span></motion.button>
+      </motion.div>
+      <span className="opening-foot">A day of love, blessings &amp; new beginnings</span>
+    </motion.section>}</AnimatePresence>
+
+    {opened && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .8 }}>
+      <header className="site-nav"><a href="#top" className="brand">A <span>&amp;</span> A</a><nav><a href="#invitation">Invitation</a><a href="#celebration">Celebration</a><a href="#memories">Memories</a></nav><button className="music-button" onClick={toggleMusic} aria-label={playing ? 'Pause music' : 'Play music'}><span className={playing ? 'sound-bars on' : 'sound-bars'}><i/><i/><i/></span>{playing ? 'Pause music' : 'Play music'}</button></header>
+      <section className="hero" id="top">
+        <div className="hero-kicker">WITH THE BLESSINGS OF OUR FAMILIES</div>
+        <motion.div className="hero-frame" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}><img src={wedding.images.hero} alt="Akshay and Athira together" fetchPriority="high" /><div className="frame-corner tl"/><div className="frame-corner tr"/><div className="frame-corner bl"/><div className="frame-corner br"/></motion.div>
+        <div className="hero-names"><Ornament small /><h1>{wedding.couple.displayGroom}<span>&amp;</span>{wedding.couple.displayBride}</h1><p>Two hearts · One beautiful beginning</p><div className="hero-date">{wedding.ceremony.dateCompact.split(' · ').map((part, i) => <span key={part}>{i > 0 && <b>·</b>}{part} </span>)}</div></div>
+        <a className="scroll-note" href="#invitation">SCROLL TO EXPLORE <span>↓</span></a>
+      </section>
+
+      <section className="invitation section-pad" id="invitation"><div className="section-heading"><span className="eyebrow">A NOTE FROM OUR FAMILIES</span><h2>With love, we invite you</h2><Ornament /></div><p className="invitation-copy">{wedding.wording.invitation}</p>
+        <div className="family-panels"><div><span className="eyebrow">THE GROOM</span><h3>{wedding.couple.groom}</h3>{wedding.parents.groom.map(p => <p key={p}>{p}</p>)}</div><span className="family-divider">✽</span><div><span className="eyebrow">THE BRIDE</span><h3>{wedding.couple.bride}</h3>{wedding.parents.bride.map(p => <p key={p}>{p}</p>)}</div></div>
+        <button className="text-link" onClick={() => setLightbox({ images: wedding.images.invitation, start: 0 })}>View the original invitation <span>↗</span></button>
+      </section>
+
+      <section className="events section-pad" id="celebration"><div className="section-heading"><span className="eyebrow">SAVE THE DATE</span><h2>Our celebration</h2><Ornament /></div><Countdown /><p className="count-caption">UNTIL WE SAY “I DO”</p>
+        <div className="event-grid"><article className="event-card"><span className="event-index">01 · THE WEDDING</span><div className="event-flower">✽</div><h3>Wedding Ceremony</h3><p className="event-date">{wedding.ceremony.date}</p><p className="event-time">Muhurtham · {wedding.ceremony.time}</p><div className="event-rule"/><strong>{wedding.ceremony.venue}</strong><p className="event-address">{wedding.ceremony.address}</p><a className="map-link" href={wedding.ceremony.maps} target="_blank" rel="noreferrer">Open in Google Maps ↗</a></article>
+          <article className="event-card"><span className="event-index">02 · THE RECEPTION</span><div className="event-flower">❧</div><h3>Wedding Reception</h3><p className="event-date">{wedding.reception.date}</p><p className="event-time">{wedding.reception.time}</p><div className="event-rule"/><strong>{wedding.reception.venue}</strong><p className="event-address">{wedding.reception.address}</p><a className="map-link" href={wedding.reception.maps} target="_blank" rel="noreferrer">Open in Google Maps ↗</a><p className="reception-note">{wedding.wording.reception}</p></article></div>
+      </section>
+
+      <section className="gallery section-pad" id="memories"><div className="section-heading"><span className="eyebrow">A FEW MOMENTS, FOREVER</span><h2>Our story in frames</h2><Ornament /></div><div className="photo-grid">{allCouple.map((src, i) => <button key={src} className={`photo-tile tile-${i + 1}`} onClick={() => setLightbox({ images: allCouple, start: i })} aria-label={`Open couple photograph ${i + 1}`}><img src={src} alt={`Akshay and Athira, photograph ${i + 1}`} loading="lazy"/><span>VIEW PHOTO ↗</span></button>)}</div></section>
+
+      <section className="engagement section-pad"><div className="section-heading"><span className="eyebrow">THE FIRST OF MANY</span><h2>Engagement Memories</h2><Ornament /></div><div className="engagement-slider" onTouchStart={e => (e.currentTarget.dataset.touch = String(e.touches[0].clientX))} onTouchEnd={e => { const start = Number(e.currentTarget.dataset.touch || 0); const delta = start - e.changedTouches[0].clientX; if (Math.abs(delta) > 40) setSlide(s => Math.max(0, Math.min(wedding.images.engagement.length - 1, s + (delta > 0 ? 1 : -1)))) }}><motion.div className="engagement-track" animate={{ x: `-${slide * 100}%` }} transition={{ type: 'spring', stiffness: 140, damping: 24 }}>{wedding.images.engagement.map((src, i) => <button className="engagement-card" key={src} onClick={() => setLightbox({ images: wedding.images.engagement, start: i })}><img src={src} alt={`Engagement memory ${i + 1}`} loading="lazy"/><span>ENGAGEMENT · {String(i + 1).padStart(2, '0')}</span></button>)}</motion.div></div><div className="slider-dots">{wedding.images.engagement.map((_, i) => <button key={i} className={slide === i ? 'active' : ''} onClick={() => setSlide(i)} aria-label={`Show engagement photo ${i + 1}`} />)}</div></section>
+
+      <section className="closing"><Ornament /><p className="closing-quote">“{wedding.wording.closing}”</p><h2>We can’t wait to celebrate<br/>with you.</h2><div className="closing-names">AKSHAY <span>&amp;</span> ATHIRA</div><button className="share-button" onClick={share}><span>◉</span> Share this invitation</button><p className="credit">Made with love · FRAMEADS PHOTOGRAPHY</p></section>
+      <button className="floating-music" onClick={toggleMusic} aria-label={playing ? 'Pause music' : 'Play music'}>{playing ? 'Ⅱ' : '♫'}</button>
+    </motion.div>}
+    <AnimatePresence>{lightbox && <Lightbox images={lightbox.images} start={lightbox.start} close={() => setLightbox(null)} />}</AnimatePresence>
+  </main>
+}
