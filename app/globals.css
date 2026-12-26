@@ -102,3 +102,5 @@ main{min-height:100vh;overflow:hidden;background-color:var(--paper);background-i
 .envelope:active{transform:scale(.99);transition-duration:.12s}
 .opening-revealing .seal:before{animation:none;opacity:0}
 @media(max-width:700px){.opening-instruction{margin-top:19px;font-size:9px;letter-spacing:1.6px}}
+
+.opening-instruction{position:absolute;top:calc(56% + 48px);left:0;width:100%;margin:0;z-index:8}

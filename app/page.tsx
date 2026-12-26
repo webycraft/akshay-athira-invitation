@@ -65,8 +65,8 @@ export default function Home() {
           <span className="envelope-fold envelope-fold-bottom" aria-hidden="true" />
           <span className="envelope-flap" aria-hidden="true" />
           <span className="seal" aria-hidden="true"><span>A&amp;A</span></span>
+          <span className="opening-instruction"><span className="instruction-arrow" aria-hidden="true">↑</span><span>TAP THE SEAL TO OPEN</span></span>
         </button>
-        <div className="opening-instruction"><span className="instruction-arrow" aria-hidden="true">↓</span><span>TAP THE SEAL TO OPEN</span></div>
         <div className="opening-caption"><h1>AKSHAY &amp; ATHIRA</h1><p>WEDDING INVITATION</p><time dateTime="2027-01-24">24 JANUARY 2027</time></div>
       </motion.div>
     </motion.section>}</AnimatePresence>
