@@ -9,7 +9,35 @@ function Ornament({ small = false }: { small?: boolean }) {
   return <div className={`ornament ${small ? 'ornament-small' : ''}`} aria-hidden="true"><span>✽</span><i /><span>❧</span><i /><span>✽</span></div>
 }
 
-function Lightbox({ images, start, close }: { images: typeof wedding.images.couple; start: number; close: () => void }) {
+type ImageAsset = { src: string; width: number; height: number; alt: string }
+
+function CoverFloral() {
+  return <svg className="cover-floral" viewBox="0 0 260 430" role="img" aria-label="Symmetrical lotus and jasmine ornament">
+    <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M130 410 C112 354 145 318 130 270 C116 224 144 186 130 139 C117 97 132 57 130 20" />
+      <path d="M129 337 C86 334 66 307 53 277 C82 275 109 289 130 314 M131 337 C174 334 194 307 207 277 C178 275 151 289 130 314" />
+      <path d="M129 259 C89 252 69 231 53 207 C81 199 107 214 130 239 M131 259 C171 252 191 231 207 207 C179 199 153 214 130 239" />
+      <path d="M129 176 C96 168 80 147 68 125 C94 119 115 134 130 157 M131 176 C164 168 180 147 192 125 C166 119 145 134 130 157" />
+      <path d="M130 103 C102 97 88 80 81 62 C104 60 119 71 130 86 M130 103 C158 97 172 80 179 62 C156 60 141 71 130 86" />
+      <path d="M92 399 Q130 375 168 399 M101 411 Q130 394 159 411" />
+      <path d="M46 298 C27 285 20 264 24 243 C45 252 57 268 58 287 M214 298 C233 285 240 264 236 243 C215 252 203 268 202 287" />
+      <path d="M49 216 C27 205 17 185 20 164 C43 172 56 189 59 207 M211 216 C233 205 243 185 240 164 C217 172 204 189 201 207" />
+    </g>
+    <g fill="currentColor" stroke="currentColor" strokeWidth="1.2">
+      <g transform="translate(130 44)"><path d="M0 21 C-20 8 -18 -9 0 -18 C18 -9 20 8 0 21Z"/><path d="M-2 20 C-27 18 -34 4 -27 -8 C-12 -7 -5 6 -2 20Z"/><path d="M2 20 C27 18 34 4 27 -8 C12 -7 5 6 2 20Z"/><circle cy="14" r="3" fill="#ead9ad"/></g>
+      <g transform="translate(130 148)"><path d="M0 24 C-22 8 -20 -9 0 -20 C20 -9 22 8 0 24Z"/><path d="M-3 23 C-29 20 -37 4 -28 -9 C-13 -8 -5 6 -3 23Z"/><path d="M3 23 C29 20 37 4 28 -9 C13 -8 5 6 3 23Z"/><circle cy="16" r="3" fill="#ead9ad"/></g>
+      <g transform="translate(130 232)"><path d="M0 23 C-23 10 -22 -8 0 -18 C22 -8 23 10 0 23Z"/><path d="M-4 21 C-31 21 -38 5 -29 -8 C-14 -7 -6 5 -4 21Z"/><path d="M4 21 C31 21 38 5 29 -8 C14 -7 6 5 4 21Z"/><circle cy="15" r="3" fill="#ead9ad"/></g>
+      <g transform="translate(130 327)"><path d="M0 24 C-20 5 -15 -13 0 -20 C15 -13 20 5 0 24Z"/><path d="M-2 23 C-31 20 -40 5 -31 -10 C-15 -8 -5 5 -2 23Z"/><path d="M2 23 C31 20 40 5 31 -10 C15 -8 5 5 2 23Z"/><path d="M-42 24 Q-22 6 0 22 Q22 6 42 24" fill="none" stroke="#896331"/><circle cy="15" r="3" fill="#ead9ad"/></g>
+      <g fill="#ead9ad" stroke="#8a6535"><circle cx="48" cy="123" r="4"/><circle cx="212" cy="123" r="4"/><circle cx="35" cy="203" r="4"/><circle cx="225" cy="203" r="4"/><circle cx="40" cy="278" r="4"/><circle cx="220" cy="278" r="4"/></g>
+    </g>
+  </svg>
+}
+
+function GoldParticles() {
+  return <div className="gold-particles" aria-hidden="true">{Array.from({length:18},(_,i)=><i key={i} style={{'--x':`${(i*37+9)%100}%`,'--y':`${(i*53+13)%100}%`,'--delay':`${(i%7)*-.48}s`} as CSSProperties} />)}</div>
+}
+
+function Lightbox({ images, start, close }: { images: ImageAsset[]; start: number; close: () => void }) {
   const [index, setIndex] = useState(start)
   const touchX = useRef<number | null>(null)
   useEffect(() => {
@@ -40,7 +68,7 @@ function Countdown() {
 export default function Home() {
   const [opened, setOpened] = useState(false)
   const [revealing, setRevealing] = useState(false)
-  const [lightbox, setLightbox] = useState<{ images: typeof wedding.images.couple; start: number } | null>(null)
+  const [lightbox, setLightbox] = useState<{ images: ImageAsset[]; start: number } | null>(null)
   const [playing, setPlaying] = useState(false)
   const [slide, setSlide] = useState(0)
   const [invitationSlide, setInvitationSlide] = useState(0)
@@ -55,9 +83,10 @@ export default function Home() {
     <AnimatePresence>{!opened && <motion.section className={`opening ${revealing ? 'opening-revealing' : ''}`} initial={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: .8 }} aria-label="Wedding invitation envelope">
       <motion.div className="envelope-wrap" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: .8 }}>
         <div className="envelope-glow" />
-        <div className="envelope"><div className="envelope-paper"><span className="eyebrow">A JOYOUS CELEBRATION</span><h1>{wedding.couple.displayGroom} <em>&amp;</em> {wedding.couple.displayBride}</h1><Ornament small /><p>{wedding.ceremony.date}</p></div><div className="envelope-flap" /><div className="envelope-front"><span className="seal">❧</span><span className="envelope-label">A Special Invitation For You</span></div></div>
+        <div className="envelope"><div className="envelope-paper cover-card"><div className="cover-border"><p className="cover-kicker">THE WEDDING CELEBRATION OF</p><div className="cover-hanging" aria-hidden="true"><i/><i/><i/></div><div className="cover-copy"><h1>AKSHAY <span>&amp;</span> ATHIRA</h1><p className="cover-date">24 JANUARY 2027</p><p className="cover-main">Together with their families</p></div><CoverFloral /><div className="cover-footer-ornament" aria-hidden="true"><i/><span>✽</span><i/></div></div></div><div className="envelope-flap" /><div className="envelope-front"><span className="seal">❧</span></div></div>
+        <GoldParticles />
         {revealing && <div className="petal-field" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{'--i':i} as CSSProperties}>✿</i>)}</div>}
-        <motion.button className="open-button" onClick={openInvitation} disabled={revealing} whileTap={{ scale: .96 }}>Tap to Open <span>↗</span></motion.button>
+        <motion.button className="open-button" onClick={openInvitation} disabled={revealing} whileTap={{ scale: .96 }}>Tap to Open Invitation <span>↗</span></motion.button>
       </motion.div>
       <span className="opening-foot">A day of love, blessings &amp; new beginnings</span>
     </motion.section>}</AnimatePresence>
